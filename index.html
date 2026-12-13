@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#eef1f7" />
+<title>Local AI Studio</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============ SIDEBAR ============ -->
+<aside class="sidebar" id="sidebar">
+  <div class="side-head">
+    <div class="brand">⚡ <span>Local AI Studio</span></div>
+    <button class="btn-new" id="btnNew">
+      <span class="plus">＋</span> New chat
+    </button>
+  </div>
+  <div class="conv-list" id="convList"></div>
+  <div class="side-foot">
+    <button id="btnAbout">💜 <span>About</span></button>
+    <button id="btnTerms">📜 <span>Terms &amp; Conditions</span></button>
+    <button id="btnSettings">⚙️ <span>Settings &amp; API key</span></button>
+    <div class="folder-line" id="folderLine">📁 No folder selected</div>
+  </div>
+</aside>
+
+<!-- ============ WORKSPACE ============ -->
+<div class="workspace">
+
+  <!-- CHAT PANE -->
+  <section class="chat-pane">
+    <header class="topbar">
+      <button class="icon-btn" id="btnToggleSide" title="Toggle sidebar">☰</button>
+      <input class="title-input" id="titleInput" value="New chat" spellcheck="false" />
+      <div class="spacer"></div>
+      <div class="mode-toggle" id="modeToggle">
+        <button data-mode="chat" class="active">💬 Chat</button>
+        <button data-mode="agent">🤖 Agent</button>
+      </div>
+      <select class="model-select" id="modelSelect" title="Model"></select>
+      <button class="icon-btn" id="btnToggleCode" title="Toggle code panel">◧</button>
+    </header>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="composer-wrap">
+      <div class="composer">
+        <textarea id="input" rows="1" placeholder="Message the model…  (Shift+Enter for new line)"></textarea>
+        <button class="send-btn" id="btnSend" title="Send">➤</button>
+      </div>
+      <div class="hint" id="hint"></div>
+    </div>
+  </section>
+
+  <!-- CODE PANE -->
+  <aside class="code-pane" id="codePane">
+    <header class="cp-head">
+      <div class="cp-title">
+        <span class="cp-dot"></span>
+        <span>Workspace</span>
+      </div>
+      <div class="cp-actions" id="cpActions"></div>
+    </header>
+    <div class="cp-files" id="cpFiles" style="display:none"></div>
+    <div class="cp-viewer" id="cpViewer">
+      <div class="cp-empty">
+        <div class="cp-empty-icon">📁</div>
+        <div class="cp-empty-title">No files yet</div>
+        <div class="cp-empty-text">Switch to <b>Agent mode</b> and ask the AI to build a project — files will appear here like a Cursor workspace.</div>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ============ SETTINGS MODAL ============ -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2>Settings</h2>
+    <div class="sub">Your API key stays in this browser's localStorage. Nothing leaves your PC except the direct call to your chosen provider.</div>
+
+    <div class="prov-tabs" id="provTabs">
+      <button data-prov="groq" class="active">🦙 Groq</button>
+      <button data-prov="gemini">✨ Google Gemini</button>
+    </div>
+
+    <div class="prov-info" id="provInfoBox"></div>
+
+    <div class="field">
+      <label id="keyLabel">Groq API key</label>
+      <div class="row">
+        <input type="password" id="apiKey" placeholder="gsk_..." autocomplete="off" spellcheck="false" />
+        <button class="ap-btn" id="btnReveal" style="min-width:68px">Show</button>
+      </div>
+      <div class="status" id="keyStatus"></div>
+    </div>
+
+    <div class="field">
+      <label>Model</label>
+      <div class="row">
+        <select id="modelList"><option value="">— load models first —</option></select>
+        <button class="ap-btn" id="btnLoadModels" style="min-width:128px">🔄 Load models</button>
+      </div>
+      <div class="status" id="modelStatus"></div>
+    </div>
+
+    <div class="field">
+      <label>Temperature — <span id="tempVal">0.7</span></label>
+      <input type="range" id="temp" min="0" max="1.5" step="0.05" value="0.7" />
+    </div>
+
+    <div class="field">
+      <label>Workspace &amp; backup folder</label>
+      <div class="row">
+        <button class="ap-btn primary" id="btnPickFolder" style="flex:1">📁 Choose folder</button>
+        <button class="ap-btn" id="btnClearFolder" style="min-width:90px">Clear</button>
+      </div>
+      <div class="status" id="folderStatus"></div>
+      <div class="note" style="margin-top:11px">
+        <b>This folder does two things:</b><br>
+        ① Agent mode writes projects here.<br>
+        ② A <code>las-backup.json</code> file is saved here automatically — it backs up your API keys &amp; chats, so you can restore everything even after clearing browser data.
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="ap-btn" id="btnCloseSettings">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ABOUT MODAL ============ -->
+<div class="overlay" id="aboutOverlay">
+  <div class="modal">
+    <h2>💜 About</h2>
+    <div class="sub">A tiny local AI workspace — free forever.</div>
+    <div class="doc-body">
+      <h3>Who made this?</h3>
+      <p>This project was designed and built by <b>Nihal Shaikh</b>.</p>
+
+      <h3>Free forever</h3>
+      <p>Local AI Studio is <b>100% free to use</b>. No sign-ups, no subscriptions, no ads, no tracking. Download it, run it locally, and use it as long as you like.</p>
+
+      <h3>Links</h3>
+      <ul>
+        <li>GitHub profile — <a href="https://github.com/nihalashpakshaikh24-maker" target="_blank" rel="noopener">@nihalashpakshaikh24-maker</a></li>
+        <li>Project repository — <a href="https://github.com/nihalashpakshaikh24-maker" target="_blank" rel="noopener">coming soon</a></li>
+      </ul>
+
+      <h3>What makes it special</h3>
+      <ul>
+        <li>Runs entirely in your browser — no backend, no server</li>
+        <li>Your API keys &amp; chats never leave your PC</li>
+        <li>Auto-picks the best free model for coding &amp; reasoning</li>
+        <li>Agent mode creates real files &amp; folders on your disk</li>
+        <li>Folder-based backup — survive browser data clears</li>
+      </ul>
+    </div>
+    <div class="modal-foot">
+      <button class="ap-btn" id="btnCloseAbout">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TERMS MODAL ============ -->
+<div class="overlay" id="termsOverlay">
+  <div class="modal">
+    <h2>📜 Terms &amp; Conditions</h2>
+    <div class="sub">Please read carefully before using Local AI Studio.</div>
+    <div class="doc-body">
+      <div class="doc-highlight">
+        By using this app, you accept the following terms in full. If you disagree, please stop using it immediately.
+      </div>
+
+      <h3>1. Your API key is your responsibility</h3>
+      <p>You are solely responsible for the safety and secrecy of your API keys. If your key is exposed, shared, leaked, or misused — intentionally or accidentally — <b>the entire responsibility lies with you</b>. The creator of this app cannot be held liable for any consequences, including but not limited to: unexpected charges, service bans, rate-limit blocks, or misuse by third parties.</p>
+
+      <h3>2. No server, no backend, no cloud</h3>
+      <p>This app does <b>not</b> use any backend, server, database, or cloud service. Everything — API keys, chat history, settings, and generated files — is stored <b>locally on your device</b> (in your browser's localStorage and in the folder you pick).</p>
+
+      <h3>3. Do not clear browser data carelessly</h3>
+      <p>Clearing your browser's site data, cookies, or storage may permanently erase your chats and API keys from the browser. The creator is <b>not responsible</b> for any data loss caused by clearing browser storage, using private/incognito mode, switching browsers, or resetting your device.</p>
+      <p>💡 To protect yourself, always pick a backup folder when prompted — a <code>las-backup.json</code> file will be saved there and can restore everything.</p>
+
+      <h3>4. Use at your own risk</h3>
+      <p>This app is provided "as is", without warranty of any kind. You use it entirely at your own risk. The creator does not guarantee uptime, accuracy of AI responses, compatibility with every browser, or that any feature will work perfectly in every situation.</p>
+
+      <h3>5. No liability</h3>
+      <p>The creator of this app (Nihal Shaikh) cannot be held responsible or liable for any direct or indirect damage, data loss, financial loss, legal issue, or any other harm arising from the use of this app — even if advised of the possibility of such damage.</p>
+
+      <h3>6. AI-generated content</h3>
+      <p>Responses are generated by third-party AI providers (Groq, Google Gemini, etc.). You are responsible for verifying any code, information, or output before relying on it. Do not blindly run generated code on production systems.</p>
+
+      <h3>7. Free to use, no forced use</h3>
+      <p>This app is completely free. Nobody is forced to use it. There is no subscription, no hidden fee, and no obligation of any kind. You may stop using it at any time.</p>
+
+      <h3>8. Provider terms also apply</h3>
+      <p>When you use Groq or Gemini APIs through this app, you are also bound by <b>their</b> terms of service and privacy policies. Please review them on their official websites.</p>
+
+      <div class="doc-highlight">
+        ✅ <b>In short:</b> Your keys, your responsibility. Your data, on your device. This app is a free, local tool — use it wisely and back up your folder.
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="ap-btn" id="btnCloseTerms">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ONBOARDING MODAL ============ -->
+<div class="overlay" id="onboardOverlay">
+  <div class="modal onboard-modal">
+    <div id="onboardStep1">
+      <h2>Welcome to Local AI Studio ⚡</h2>
+      <p class="sub">Before we start — a quick one-time setup.</p>
+      <div class="note">
+        This app runs <b>100% in your browser</b>. Your API keys, chats, and projects stay on <b>your PC only</b> — no server, no tracking.
+      </div>
+      <h3 class="onboard-q">Have you used Local AI Studio before?</h3>
+      <div class="onboard-choices">
+        <button class="onboard-choice" data-choice="returning">
+          <div class="oc-icon">📂</div>
+          <div class="oc-title">Yes — restore my data</div>
+          <div class="oc-text">I have a backup folder with my keys &amp; chats</div>
+        </button>
+        <button class="onboard-choice" data-choice="new">
+          <div class="oc-icon">✨</div>
+          <div class="oc-title">No — I'm new here</div>
+          <div class="oc-text">Set me up fresh with a new API key</div>
+        </button>
+      </div>
+    </div>
+    <div id="onboardStep2" style="display:none"></div>
+  </div>
+</div>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
